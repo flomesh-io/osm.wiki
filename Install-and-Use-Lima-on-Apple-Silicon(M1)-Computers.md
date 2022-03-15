@@ -101,7 +101,32 @@ You'll see something like this:
   Exit
 ```
 
-Just select **Proceed with the current configuration** and press Enter key.
+Just select **Proceed with the current configuration** and press Enter key. Wait for provisioning the VM:
+```shell
+❯ limactl start ~/ubuntu.yaml
+? Creating an instance "ubuntu" Proceed with the current configuration
+INFO[0213] Attempting to download the image from "~/Downloads/focal-server-cloudimg-arm64.img"  digest=
+INFO[0213] Attempting to download the image from "https://cloud-images.ubuntu.com/focal/current/focal-server-cloudimg-arm64.img"  digest=
+INFO[0214] Using cache "/Users/linyang/Library/Caches/lima/download/by-url-sha256/ae20df823d41d1dd300f8866889804ab25fb8689c1a68da6b13dd60a8c5c9e35/data"
+INFO[0214] [hostagent] Starting QEMU (hint: to watch the boot progress, see "/Users/linyang/.lima/ubuntu/serial.log")
+INFO[0215] SSH Local Port: 54057
+INFO[0215] [hostagent] Waiting for the essential requirement 1 of 5: "ssh"
+INFO[0261] [hostagent] The essential requirement 1 of 5 is satisfied
+INFO[0261] [hostagent] Waiting for the essential requirement 2 of 5: "user session is ready for ssh"
+INFO[0261] [hostagent] The essential requirement 2 of 5 is satisfied
+INFO[0261] [hostagent] Waiting for the essential requirement 3 of 5: "sshfs binary to be installed"
+INFO[0267] [hostagent] The essential requirement 3 of 5 is satisfied
+INFO[0267] [hostagent] Waiting for the essential requirement 4 of 5: "/etc/fuse.conf to contain \"user_allow_other\""
+INFO[0270] [hostagent] The essential requirement 4 of 5 is satisfied
+INFO[0270] [hostagent] Waiting for the essential requirement 5 of 5: "the guest agent to be running"
+INFO[0270] [hostagent] The essential requirement 5 of 5 is satisfied
+INFO[0270] [hostagent] Mounting "/Users/linyang"
+INFO[0271] [hostagent] Mounting "/tmp/lima"
+INFO[0271] [hostagent] Waiting for the final requirement 1 of 1: "boot scripts must have finished"
+INFO[0271] [hostagent] Forwarding "/run/lima-guestagent.sock" (guest) to "/Users/linyang/.lima/ubuntu/ga.sock" (host)
+INFO[0271] [hostagent] The final requirement 1 of 1 is satisfied
+INFO[0271] READY. Run `limactl shell ubuntu` to open the shell.
+```
 
 
 
