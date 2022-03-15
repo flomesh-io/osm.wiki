@@ -115,6 +115,55 @@ sed -i 's#gcr.io/distroless/static#--platform=$BUILDPLATFORM busybox:1.33#g' doc
 sed -i 's#gcr.io/distroless/static#--platform=$BUILDPLATFORM busybox:1.33#g' dockerfiles/Dockerfile.osm-controller
 ```
 
+### 1.6远程调试端口转发脚本
+
+```
+sudo tee ./scripts/dlv-port-forward-osm-bootstrap.sh <<-'EOF'
+#!/bin/bash
+# shellcheck disable=SC1091
+source .env
+
+POD="$(kubectl get pods --selector app=osm-bootstrap -n "$K8S_NAMESPACE" --no-headers | grep 'Running' | awk 'NR==1{print $1}')"
+
+kubectl port-forward "$POD" -n "$K8S_NAMESPACE" 30121:30121
+EOF
+
+sudo tee ./scripts/dlv-port-forward-osm-injector.sh <<-'EOF'
+#!/bin/bash
+# shellcheck disable=SC1091
+source .env
+
+POD="$(kubectl get pods --selector app=osm-injector -n "$K8S_NAMESPACE" --no-headers | grep 'Running' | awk 'NR==1{print $1}')"
+
+kubectl port-forward "$POD" -n "$K8S_NAMESPACE" 30122:30122
+EOF
+
+sudo tee ./scripts/dlv-port-forward-osm-controller.sh <<-'EOF'
+#!/bin/bash
+# shellcheck disable=SC1091
+source .env
+
+POD="$(kubectl get pods --selector app=osm-controller -n "$K8S_NAMESPACE" --no-headers | grep 'Running' | awk 'NR==1{print $1}')"
+
+kubectl port-forward "$POD" -n "$K8S_NAMESPACE" 30123:30123
+EOF
+
+sudo tee ./scripts/dlv-port-forward-all.sh <<-'EOF'
+#!/bin/bash
+
+./scripts/dlv-port-forward-osm-bootstrap.sh &
+./scripts/dlv-port-forward-osm-injector.sh &
+./scripts/dlv-port-forward-osm-controller.sh &
+
+wait
+EOF
+
+chmod u+x ./scripts/dlv-port-forward-osm-bootstrap.sh
+chmod u+x ./scripts/dlv-port-forward-osm-injector.sh
+chmod u+x ./scripts/dlv-port-forward-osm-controller.sh
+chmod u+x ./scripts/dlv-port-forward-all.sh
+```
+
 ## 2.清理images
 
 ### 2.1清理本地Registry上的images
@@ -122,17 +171,15 @@ sed -i 's#gcr.io/distroless/static#--platform=$BUILDPLATFORM busybox:1.33#g' doc
 **获取本地Registry容器ID:**
 
 ```
-docker ps --filter 'name=kind-registry' | awk -F ' ' '{print $1}'
-#CONTAINER
-#4370702d476c
+REGPOD="$(docker ps --filter 'name=kind-registry' |tail -n 1| awk 'NR==1{print $1}')"
 ```
 
 **清理本地Registry上的镜像**
 
 ```
-docker exec 4370702d476c  bin/registry garbage-collect /etc/docker/registry/config.yml
-docker exec 4370702d476c rm -rf /var/lib/registry/docker/registry/v2/repositories
-docker restart 4370702d476c
+docker exec $REGPOD  bin/registry garbage-collect /etc/docker/registry/config.yml
+docker exec $REGPOD rm -rf /var/lib/registry/docker/registry/v2/repositories
+docker restart $REGPOD
 ```
 
 **查看本地Registry上的镜像**
@@ -240,9 +287,7 @@ watch -n 2 kubectl get pods -A -o wide
 ### 3.9打开调试端口转发
 
 ```
-kubectl port-forward osm-bootstrap-579797c66b-7qrtq 30121:30121 -n osm-system &
-kubectl port-forward osm-injector-987844454-pb77f 30122:30122 -n osm-system &
-kubectl port-forward osm-controller-66d5966dc9-nl9h2 30123:30123 -n osm-system &
+./scripts/dlv-port-forward-all.sh
 ```
 
 ### 3.10 IDE里配置远程调试并运行
