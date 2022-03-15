@@ -12,7 +12,7 @@ brew install lima
 
 # Create VM Template
 
-Before starting a Lima VM, you need to create a template, the following is an example of Ubuntu 20.04, copy and save it to a file named ubuntu.yaml in your home directory:
+Before starting a Lima VM, you need to create a template, the following is an example of Ubuntu 20.04, copy and save it to a file named **ubuntu.yaml** in **home directory**:
 ```yaml
 # This example requires Lima v0.7.0 or later.
 
@@ -83,3 +83,26 @@ containerd:
   system: false
   user: false
 ```
+
+# Run VM
+
+Run the VM with the template just created:
+```shell
+limactl start ~/ubuntu.yaml
+```
+
+You'll see something like this:
+```shell
+❯ limactl start ~/ubuntu.yaml
+? Creating an instance "ubuntu"  [Use arrows to move, type to filter]
+> Proceed with the current configuration
+  Open an editor to review or modify the current configuration
+  Choose another example (docker, podman, archlinux, fedora, ...)
+  Exit
+```
+
+Just select **Proceed with the current configuration** and press Enter key.
+
+
+
+
