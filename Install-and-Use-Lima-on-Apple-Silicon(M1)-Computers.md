@@ -12,7 +12,7 @@ brew install lima
 
 # Create VM Template
 
-Before starting a Lima VM, you need to create a template, the following is an example of Ubuntu 20.04, copy and save it to a file named **ubuntu.yaml** in **home directory**:
+Before starting a Lima VM, you need to create a template, the following is an example of **Ubuntu 20.04**, copy and save it to a file named **ubuntu.yaml** in **home directory**:
 ```yaml
 # This example requires Lima v0.7.0 or later.
 
@@ -128,6 +128,62 @@ INFO[0271] [hostagent] The final requirement 1 of 1 is satisfied
 INFO[0271] READY. Run `limactl shell ubuntu` to open the shell.
 ```
 
+# SSH to VM
 
+Please remember by default the template name is the name of VM, so we can just ssh to the VM by name:
+```shell
+limactl shell ubuntu
+```
 
+You'll see the prompt:
+```shell
+❯ limactl shell ubuntu
+linyang@lima-ubuntu:/Users/linyang$
+```
 
+Then you're ready to use the VM or install any other software.
+
+# Stop VM
+
+Exit to host machine:
+```shell
+linyang@lima-ubuntu:/Users/linyang$ exit
+logout
+```
+
+Then stop the VM by:
+```shell
+limactl stop ubuntu
+```
+
+The output is like below:
+```shell
+❯ limactl stop ubuntu
+INFO[0000] Sending SIGINT to hostagent process 6885
+INFO[0000] Waiting for the host agent and the qemu processes to shut down
+INFO[0000] [hostagent] Received SIGINT, shutting down the host agent
+INFO[0000] [hostagent] Shutting down the host agent
+INFO[0000] [hostagent] Stopping forwarding "/run/lima-guestagent.sock" (guest) to "/Users/linyang/.lima/ubuntu/ga.sock" (host)
+INFO[0000] [hostagent] Unmounting "/Users/linyang"
+INFO[0000] [hostagent] Unmounting "/tmp/lima"
+INFO[0000] [hostagent] Shutting down QEMU with ACPI
+INFO[0000] [hostagent] Sending QMP system_powerdown command
+INFO[0000] [hostagent] QEMU has exited
+```
+
+# Delete VM
+
+It's pretty simple:
+```shell
+limactl delete ubuntu
+```
+
+You'll see it's destroyed and deleted:
+```shell
+❯ limactl delete ubuntu
+INFO[0000] The QEMU process seems already stopped
+INFO[0000] The host agent process seems already stopped
+INFO[0000] Removing *.pid *.sock under "/Users/linyang/.lima/ubuntu"
+INFO[0000] Removing "/Users/linyang/.lima/ubuntu/ha.sock"
+INFO[0000] Deleted "ubuntu" ("/Users/linyang/.lima/ubuntu")
+```
