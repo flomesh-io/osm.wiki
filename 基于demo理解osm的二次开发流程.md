@@ -1,3 +1,7 @@
+
+
+# 基于demo理解osm的二次开发流程
+
 通过本文档，尝试让开发人员快速掌握OpenServiceMesh二次开发的流程。
 
 建议优选阅读 [demo/readme.md](https://github.com/flomesh-io/osm/tree/main/demo#readme)
@@ -13,7 +17,7 @@ git clone https://github.com/openservicemesh/osm.git
 cd osm
 git checkout v1.0.0
 git status
-go get -d ./...
+GO111MODULE=on GOPROXY=https://goproxy.cn go get -d ./...
 ```
 
 ### 1.2环境设置
@@ -34,22 +38,29 @@ sed -i 's/# export TIMEOUT=90s/export TIMEOUT=900s/g' .env
 
 ### 1.3支持远程调试模式
 
-#### 1.3.1获取远程调式工具dlv
+#### 1.3.1注入远程调试工具dlv
 
 ```
-go install github.com/go-delve/delve/cmd/dlv@latest
-cp $GOPATH/bin/dlv .
+sed -i '/WORKDIR \/osm/i\WORKDIR /delve' dockerfiles/Dockerfile.osm-bootstrap
+sed -i '/WORKDIR \/osm/i\RUN --mount=type=cache,target=/root/.cache/go-build \\' dockerfiles/Dockerfile.osm-bootstrap
+sed -i '/WORKDIR \/osm/i\    --mount=type=cache,target=/go/pkg \\' dockerfiles/Dockerfile.osm-bootstrap
+sed -i '/WORKDIR \/osm/i\    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go install github.com/go-delve/delve/cmd/dlv@latest' dockerfiles/Dockerfile.osm-bootstrap
+sed -i '/COPY --from=builder/a\COPY --from=builder /go/bin/dlv /' dockerfiles/Dockerfile.osm-bootstrap
+
+sed -i '/WORKDIR \/osm/i\WORKDIR /delve' dockerfiles/Dockerfile.osm-injector
+sed -i '/WORKDIR \/osm/i\RUN --mount=type=cache,target=/root/.cache/go-build \\' dockerfiles/Dockerfile.osm-injector
+sed -i '/WORKDIR \/osm/i\    --mount=type=cache,target=/go/pkg \\' dockerfiles/Dockerfile.osm-injector
+sed -i '/WORKDIR \/osm/i\    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go install github.com/go-delve/delve/cmd/dlv@latest' dockerfiles/Dockerfile.osm-injector
+sed -i '/COPY --from=builder/a\COPY --from=builder /go/bin/dlv /' dockerfiles/Dockerfile.osm-injector
+
+sed -i '/WORKDIR \/osm/i\WORKDIR /delve' dockerfiles/Dockerfile.osm-controller
+sed -i '/WORKDIR \/osm/i\RUN --mount=type=cache,target=/root/.cache/go-build \\' dockerfiles/Dockerfile.osm-controller
+sed -i '/WORKDIR \/osm/i\    --mount=type=cache,target=/go/pkg \\' dockerfiles/Dockerfile.osm-controller
+sed -i '/WORKDIR \/osm/i\    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go install github.com/go-delve/delve/cmd/dlv@latest' dockerfiles/Dockerfile.osm-controller
+sed -i '/COPY --from=builder/a\COPY --from=builder /go/bin/dlv /' dockerfiles/Dockerfile.osm-controller
 ```
 
-#### 1.3.2注入远程调试工具dlv
-
-```
-echo COPY ./dlv / >> dockerfiles/Dockerfile.osm-bootstrap
-echo COPY ./dlv / >> dockerfiles/Dockerfile.osm-injector
-echo COPY ./dlv / >> dockerfiles/Dockerfile.osm-controller
-```
-
-#### 1.3.3增加GCC编译参数，支持GDB变量打印
+#### 1.3.2增加GCC编译参数，支持GDB变量打印
 
 ```
 sed -i 's/-ldflags "$LDFLAGS"/-ldflags "$LDFLAGS" -gcflags=all="-N -l"/g' dockerfiles/Dockerfile.osm-bootstrap
@@ -57,13 +68,13 @@ sed -i 's/-ldflags "$LDFLAGS"/-ldflags "$LDFLAGS" -gcflags=all="-N -l"/g' docker
 sed -i 's/-ldflags "$LDFLAGS"/-ldflags "$LDFLAGS" -gcflags=all="-N -l"/g' dockerfiles/Dockerfile.osm-controller
 ```
 
-#### 1.3.4删除Makefile中GCC优化编译参数
+#### 1.3.3删除Makefile中GCC优化编译参数
 
 ```
 sed -i 's/ -s -w"/"/g' Makefile
 ```
 
-#### 1.3.5设置远程调试端口号
+#### 1.3.4设置远程调试端口号
 
 ```
 sed -i '/containerPort: 9091/a\              containerPort: 30121' charts/osm/templates/osm-bootstrap-deployment.yaml
@@ -79,14 +90,23 @@ sed -i '/containerPort: 9091/a\            - name: "dlv"' charts/osm/templates/o
 sed -i "s#command: \['/osm-injector'\]#command: \['/dlv', '--listen=:30122', '--headless=true', '--api-version=2', '--accept-multiclient', 'exec', '/osm-injector', '--continue', '--'\]#g" charts/osm/templates/osm-injector-deployment.yaml
 ```
 
-#### 1.3.6调整调试会增加内存的使用，放大内存上限
+#### 1.3.5远程调试会增加内存的使用，放大内存上限
 
 ```
 sed -i 's/memory: "64M"/memory: "256M"/g' charts/osm/values.yaml
 sed -i 's/memory: "128M"/memory: "256M"/g' charts/osm/values.yaml
 ```
 
-### 1.4丰富image里常用的操作指令
+### 1.4GOPROXY国内代理
+
+```
+sed -i 's/CH go/CH GO111MODULE=on GOPROXY=https:\/\/goproxy.cn go/g' dockerfiles/Dockerfile.demo
+sed -i 's/CH go/CH GO111MODULE=on GOPROXY=https:\/\/goproxy.cn go/g' dockerfiles/Dockerfile.osm-bootstrap
+sed -i 's/CH go/CH GO111MODULE=on GOPROXY=https:\/\/goproxy.cn go/g' dockerfiles/Dockerfile.osm-injector
+sed -i 's/CH go/CH GO111MODULE=on GOPROXY=https:\/\/goproxy.cn go/g' dockerfiles/Dockerfile.osm-controller
+```
+
+### 1.5丰富image里常用的操作指令
 
 ```
 sed -i 's#gcr.io/distroless/base#--platform=$BUILDPLATFORM busybox:1.33#g' dockerfiles/Dockerfile.demo
@@ -103,8 +123,8 @@ sed -i 's#gcr.io/distroless/static#--platform=$BUILDPLATFORM busybox:1.33#g' doc
 
 ```
 docker ps --filter 'name=kind-registry' | awk -F ' ' '{print $1}'
-CONTAINER
-4370702d476c
+#CONTAINER
+#4370702d476c
 ```
 
 **清理本地Registry上的镜像**
