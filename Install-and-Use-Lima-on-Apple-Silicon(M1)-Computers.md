@@ -187,3 +187,7 @@ INFO[0000] Removing *.pid *.sock under "/Users/linyang/.lima/ubuntu"
 INFO[0000] Removing "/Users/linyang/.lima/ubuntu/ha.sock"
 INFO[0000] Deleted "ubuntu" ("/Users/linyang/.lima/ubuntu")
 ```
+
+# More Examples
+
+There's more examples of Lime template in the [examples](https://github.com/lima-vm/lima/tree/master/examples) folder, please refer to it if you want to create other VMs.
