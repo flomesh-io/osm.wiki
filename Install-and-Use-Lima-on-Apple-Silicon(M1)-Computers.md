@@ -86,6 +86,8 @@ containerd:
 
 # Run VM
 
+## New VM
+
 Run the VM with the template just created:
 ```shell
 limactl start ~/ubuntu.yaml
@@ -128,9 +130,15 @@ INFO[0271] [hostagent] The final requirement 1 of 1 is satisfied
 INFO[0271] READY. Run `limactl shell ubuntu` to open the shell.
 ```
 
+## Existing VM
+Please remember by default the template name is the name of VM, so we can start an existing stopped VM by name:
+```shell
+limactl start ubuntu
+```
+
 # SSH to VM
 
-Please remember by default the template name is the name of VM, so we can just ssh to the VM by name:
+Just ssh to the VM by name:
 ```shell
 limactl shell ubuntu
 ```
