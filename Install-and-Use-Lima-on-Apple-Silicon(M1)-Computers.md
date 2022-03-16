@@ -30,16 +30,16 @@ arch: "default"
 # Default: none (must be specified)
 images:
   # Try to use a local image first.
-  - location: "~/Downloads/focal-server-cloudimg-amd64.img"
+  - location: "~/Downloads/ubuntu-20.04-server-cloudimg-amd64.img"
     arch: "x86_64"
-  - location: "~/Downloads/focal-server-cloudimg-arm64.img"
+  - location: "~/Downloads/ubuntu-20.04-server-cloudimg-arm64.img"
     arch: "aarch64"
 
   # Download the file from the internet when the local file is missing.
   # Hint: run `limactl prune` to invalidate the "current" cache
-  - location: "https://cloud-images.ubuntu.com/focal/current/focal-server-cloudimg-amd64.img"
+  - location: "https://cloud-images.ubuntu.com/releases/20.04/release/ubuntu-20.04-server-cloudimg-amd64.img"
     arch: "x86_64"
-  - location: "https://cloud-images.ubuntu.com/focal/current/focal-server-cloudimg-arm64.img"
+  - location: "https://cloud-images.ubuntu.com/releases/20.04/release/ubuntu-20.04-server-cloudimg-arm64.img"
     arch: "aarch64"
 
 # CPUs: if you see performance issues, try limiting cpus to 1.
