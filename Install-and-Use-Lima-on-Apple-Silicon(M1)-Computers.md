@@ -139,6 +139,8 @@ You'll see the prompt:
 ```shell
 ❯ limactl shell ubuntu
 linyang@lima-ubuntu:/Users/linyang$
+linyang@lima-ubuntu:/Users/linyang$ uname -a
+Linux lima-ubuntu 5.4.0-104-generic #118-Ubuntu SMP Wed Mar 2 19:03:41 UTC 2022 aarch64 aarch64 aarch64 GNU/Linux
 ```
 
 Then you're ready to use the VM or install any other software.
