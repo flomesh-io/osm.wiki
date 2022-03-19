@@ -10,9 +10,94 @@ Then, install [Lima](https://github.com/lima-vm/lima)
 brew install lima
 ```
 
-# Create VM Template
+# Run VM
 
-Before starting a Lima VM, you need to create a template, the following is an example of **Ubuntu 20.04**, copy and save it to a file named **ubuntu.yaml** in **home directory**:
+## Run with Embedded Template
+
+### List available templates
+Just list all available templates by `limactl start --list-templates`:
+```shell
+❯ limactl start --list-templates
+almalinux
+alpine
+archlinux
+buildkit
+debian
+default
+docker
+faasd
+fedora
+k3s
+k8s
+nomad
+opensuse
+oraclelinux
+podman
+rocky
+singularity
+ubuntu-lts
+ubuntu
+vmnet
+```
+### Start a VM:
+Then you can choose a template, for example `ubuntu-lts`, and start it by:
+```shell
+limactl start template://ubuntu-lts
+```
+
+Select **Proceed with the current configuration** and press Enter key when you see the prompt:
+```shell
+❯ limactl start template://ubuntu-lts
+? Creating an instance "ubuntu-lts"  [Use arrows to move, type to filter]
+> Proceed with the current configuration
+  Open an editor to review or modify the current configuration
+  Choose another example (docker, podman, archlinux, fedora, ...)
+  Exit
+```
+
+Just waiting for several minutes, it downloads the VM image upon first provisoning:
+```shell
+❯ limactl start template://ubuntu-lts
+? Creating an instance "ubuntu-lts" Proceed with the current configuration
+INFO[0003] Attempting to download the image from "https://cloud-images.ubuntu.com/releases/20.04/release-20220302/ubuntu-20.04-server-cloudimg-arm64.img"  digest="sha256:fb2b4efdbf0011bd2a9fd49e9d31efdd252966c889f07b5d246351ec5734a329"
+INFO[0004] Using cache "/Users/linyang/Library/Caches/lima/download/by-url-sha256/aeaa5e92686f077ffc3e3ea281dd7e52f73ce250176a9923597fd44567bd6735/data"
+INFO[0004] Attempting to download the nerdctl archive from "https://github.com/containerd/nerdctl/releases/download/v0.17.1/nerdctl-full-0.17.1-linux-arm64.tar.gz"  digest="sha256:b773a0db178af9d0963b7c84df88ee434e0c1986fe7491dc1de3231e071e3921"
+INFO[0004] Using cache "/Users/linyang/Library/Caches/lima/download/by-url-sha256/ec04f07c11877cda079581d4ac1865088c83d3c1e8be89b1adb61756f716ad77/data"
+INFO[0005] [hostagent] Starting QEMU (hint: to watch the boot progress, see "/Users/linyang/.lima/ubuntu-lts/serial.log")
+INFO[0005] SSH Local Port: 55425
+INFO[0005] [hostagent] Waiting for the essential requirement 1 of 5: "ssh"
+INFO[0070] [hostagent] The essential requirement 1 of 5 is satisfied
+INFO[0070] [hostagent] Waiting for the essential requirement 2 of 5: "user session is ready for ssh"
+INFO[0070] [hostagent] The essential requirement 2 of 5 is satisfied
+INFO[0070] [hostagent] Waiting for the essential requirement 3 of 5: "sshfs binary to be installed"
+INFO[0070] [hostagent] The essential requirement 3 of 5 is satisfied
+INFO[0070] [hostagent] Waiting for the essential requirement 4 of 5: "/etc/fuse.conf to contain \"user_allow_other\""
+INFO[0074] [hostagent] The essential requirement 4 of 5 is satisfied
+INFO[0074] [hostagent] Waiting for the essential requirement 5 of 5: "the guest agent to be running"
+INFO[0074] [hostagent] The essential requirement 5 of 5 is satisfied
+INFO[0074] [hostagent] Mounting "/Users/linyang"
+INFO[0074] [hostagent] Mounting "/tmp/lima"
+INFO[0074] [hostagent] Waiting for the optional requirement 1 of 2: "systemd must be available"
+INFO[0074] [hostagent] Forwarding "/run/lima-guestagent.sock" (guest) to "/Users/linyang/.lima/ubuntu-lts/ga.sock" (host)
+INFO[0074] [hostagent] The optional requirement 1 of 2 is satisfied
+INFO[0074] [hostagent] Waiting for the optional requirement 2 of 2: "containerd binaries to be installed"
+INFO[0074] [hostagent] Not forwarding TCP 127.0.0.53:53
+INFO[0074] [hostagent] Not forwarding TCP 0.0.0.0:22
+INFO[0074] [hostagent] Not forwarding TCP [::]:22
+INFO[0077] [hostagent] The optional requirement 2 of 2 is satisfied
+INFO[0077] [hostagent] Waiting for the final requirement 1 of 1: "boot scripts must have finished"
+INFO[0087] [hostagent] The final requirement 1 of 1 is satisfied
+INFO[0087] READY. Run `limactl shell ubuntu-lts` to open the shell.
+```
+
+
+## Run with Config File
+
+In case you want more control of the VM and install additional software when starting the VM, you can achieve it by creating a config file.
+
+### Create VM Config
+
+Before starting a Lima VM, you need to create a config file, the following is an example of **Ubuntu 20.04**, copy and save it to a file named **ubuntu.yaml** in **home directory**:
 ```yaml
 # This example requires Lima v0.7.0 or later.
 
@@ -84,11 +169,11 @@ containerd:
   user: false
 ```
 
-# Run VM
+### Start VM
 
-## New VM
+#### New VM
 
-Run the VM with the template just created:
+Run the VM with the config just created:
 ```shell
 limactl start ~/ubuntu.yaml
 ```
@@ -130,8 +215,8 @@ INFO[0271] [hostagent] The final requirement 1 of 1 is satisfied
 INFO[0271] READY. Run `limactl shell ubuntu` to open the shell.
 ```
 
-## Existing VM
-Please remember by default the template name is the name of VM, so we can start an existing stopped VM by name:
+#### Existing VM
+Please remember by default the name of config file is the name of VM, so we can start an existing stopped VM by name:
 ```shell
 limactl start ubuntu
 ```
