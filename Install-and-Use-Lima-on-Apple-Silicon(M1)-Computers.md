@@ -39,7 +39,7 @@ ubuntu-lts
 ubuntu
 vmnet
 ```
-### Start a VM:
+### Start a VM
 Then you can choose a template, for example `ubuntu-lts`, and start it by:
 ```shell
 limactl start template://ubuntu-lts
