@@ -10,7 +10,7 @@
 
 **OS: Ubuntu 20.04**
 
-**ARCH: amd64**
+**ARCH: amd64/arm64**
 
 ### 1.1获取工程源码
 
@@ -38,6 +38,7 @@ source ~/.bashrc
 ```
 make .env
 sed -i 's/# export TIMEOUT=90s/export TIMEOUT=900s/g' .env
+sed -i 's/localhost:5000$/localhost:5000\/flomesh/g' .env
 ```
 
 ### 1.3支持远程调试模式
@@ -168,6 +169,61 @@ chmod u+x ./scripts/dlv-port-forward-osm-controller.sh
 chmod u+x ./scripts/dlv-port-forward-all.sh
 ```
 
+### 1.7ARM64支持
+
+```
+#调整架构支持
+find charts -type f | xargs sed -i 's/amd64/arm64/g'
+
+#调整使用arm64的kindest/node镜像
+sed -i 's/kind create cluster --name/kind create cluster --image kindest\/node-arm64:v1.20.15 --name/g' scripts/kind-with-registry.sh
+
+#osm-controller禁用wasm
+sed -i 's/^FROM --platform=\$BUILDPLATFORM openservicemesh\/proxy-wasm-cpp-sdk/#FROM --platform=\$BUILDPLATFORM openservicemesh\/proxy-wasm-cpp-sdk/g' dockerfiles/Dockerfile.osm-controller
+sed -i 's/^WORKDIR \/wasm/#WORKDIR \/wasm/g' dockerfiles/Dockerfile.osm-controller
+sed -i 's/^COPY \.\/wasm \./#COPY \.\/wasm \./g' dockerfiles/Dockerfile.osm-controller
+sed -i 's/^RUN \/build_wasm\.sh/#RUN \/build_wasm\.sh/g' dockerfiles/Dockerfile.osm-controller
+sed -i 's/^COPY --from=wasm/#COPY --from=wasm/g' dockerfiles/Dockerfile.osm-controller
+```
+
+**备注，arm64尚未全部跑通，现存的问题:**
+
+```
+A. 因osm-controller禁用wasm，envoy通讯相关会异常
+B. demo中mysql需要替换为arm64架构
+```
+
+### 1.8.启动Kind集群
+
+```
+make kind-up
+```
+
+### 1.9设置secret
+
+#### 1.9.1创建secret
+
+**只需执行一次，后续再发布时，本步骤可忽略**
+
+```
+kubectl create namespace osm-system
+
+kubectl --namespace=osm-system \
+create secret docker-registry acr-creds \
+--docker-server=localhost:5000 \
+--docker-username=flomesh \
+--docker-password=flomesh
+
+kubectl get secret acr-creds --namespace=osm-system
+```
+
+#### 1.9.2设置.env文件secret
+
+```
+sed -i '/export CTR_REGISTRY_PASSWORD=/i\export CTR_REGISTRY_USERNAME=flomesh' .env
+sed -i 's/^export CTR_REGISTRY_PASSWORD=.*/export CTR_REGISTRY_PASSWORD=flomesh/' .env
+```
+
 ## 2.清理images
 
 ### 2.1清理本地Registry上的images
@@ -198,6 +254,7 @@ curl http://localhost:5000/v2/_catalog
 docker ps -a | grep osm- | awk -F' ' '{print $1}' | xargs docker stop
 docker ps -a | grep osm- | awk -F' ' '{print $1}' | xargs docker rm
 docker images -a|grep localhost:5000 | awk -F ' ' '{print $1}' | xargs docker rmi
+docker images
 ```
 
 ## 3.工程发布
@@ -206,8 +263,22 @@ docker images -a|grep localhost:5000 | awk -F ' ' '{print $1}' | xargs docker rm
 
 ### 3.1编译image文件
 
+#### 3.1.1 AMD64架构执行
+
 ```
 make docker-build DOCKER_BUILDX_OUTPUT=type=docker
+
+docker images
+```
+
+#### 3.1.2 ARM64架构执行
+
+```
+TARGETS=linux/arm64 \
+DOCKER_BUILDX_PLATFORM=linux/arm64 \
+make docker-build DOCKER_BUILDX_OUTPUT=type=docker
+
+docker images
 ```
 
 ### 3.2上传image文件
@@ -224,6 +295,8 @@ docker push localhost:5000/flomesh/bookthief
 docker push localhost:5000/flomesh/bookbuyer
 docker push localhost:5000/flomesh/osm-crds
 docker push localhost:5000/flomesh/init
+
+curl http://localhost:5000/v2/_catalog
 ```
 
 ### 3.3更新values.yaml文件中image digest
@@ -244,59 +317,44 @@ rm -rf cmd/cli/chart.tgz
 make build-osm
 ```
 
-### 3.5启动kind集群
+### 3.5重启kind集群
 
 ```
 make kind-reset
 make kind-up
 ```
 
-### 3.6设置secret
-
-#### 3.6.1创建secret
-
-**只需执行一次，后续再发布时，本步骤可忽略**
-
-```
-kubectl create namespace osm-system
-
-kubectl --namespace=osm-system \
-create secret docker-registry acr-creds \
---docker-server=localhost:5000 \
---docker-username=flomesh \
---docker-password=flomesh
-
-kubectl get secret acr-creds --namespace=osm-system
-```
-
-#### 3.6.2设置.env文件secret
-
-```
-sed -i '/export CTR_REGISTRY_PASSWORD=/i\export CTR_REGISTRY_USERNAME=flomesh' .env
-sed -i 's/^export CTR_REGISTRY_PASSWORD=.*/export CTR_REGISTRY_PASSWORD=flomesh/' .env
-```
-
-### 3.7开启一个窗口监视pods的状态
+### 3.5开启一个窗口监视pods的状态
 
 ```
 watch -n 2 kubectl get pods -A -o wide
 ```
 
-### 3.8运行demo
+### 3.7运行demo
+
+#### 3.7.1 AMD64架构执行
 
 ```
 ./demo/run-osm-demo.sh
 ```
 
-### 3.9打开调试端口转发
+#### 3.7.2 ARM64架构执行
+
+```
+TARGETS=linux/arm64 \
+DOCKER_BUILDX_PLATFORM=linux/arm64 \
+./demo/run-osm-demo.sh
+```
+
+### 3.8打开调试端口转发
 
 ```
 ./scripts/dlv-port-forward-all.sh
 ```
 
-### 3.10 IDE里配置远程调试并运行
+### 3.9 IDE里配置远程调试并运行
 
-### 3.11调整流量策略并运行
+### 3.10调整流量策略并运行
 
 ```
 demo/deploy-traffic-specs.sh
