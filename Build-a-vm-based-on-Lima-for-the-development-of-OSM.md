@@ -1,5 +1,3 @@
-# Build a vm based on Lima for the development of OSM
-
 # Prerequisites
 
 ## Install lima
