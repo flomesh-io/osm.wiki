@@ -207,11 +207,10 @@ sed -i 's/^COPY --from=wasm/#COPY --from=wasm/g' dockerfiles/Dockerfile.osm-cont
 #sed -i 's/else if !inject/else/g' pkg/injector/webhook.go
 ```
 
-**备注，arm64尚未全部跑通，现存的问题:**
+**备注，现存的问题:**
 
 ```
 A. 暂关wasm stats
-B. 暂关envoyproxy
 ```
 
 ### 1.8.启动Kind集群
