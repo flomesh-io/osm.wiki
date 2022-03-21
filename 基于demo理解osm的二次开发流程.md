@@ -182,7 +182,7 @@ sed -i 's/kind create cluster --name/kind create cluster --image kindest\/node-a
 sed -i 's/image: mysql:5.6/image: devilbox\/mysql:mysql-8.0/g' demo/deploy-mysql.sh
 ```
 
-#### 1.7.3禁用WASMStats
+#### 1.7.3暂关WASMStats
 
 ```
 sed -i 's/enableWASMStats: true$/enableWASMStats: false/g' charts/osm/values.yaml
@@ -207,8 +207,8 @@ sed -i 's/else if !inject/else/g' pkg/injector/webhook.go
 **备注，arm64尚未全部跑通，现存的问题:**
 
 ```
-A. 禁用wasm stats
-B. 禁用envoyproxy
+A. 暂关wasm stats
+B. 暂关envoyproxy
 ```
 
 ### 1.8.启动Kind集群
