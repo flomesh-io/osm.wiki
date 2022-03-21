@@ -25,8 +25,8 @@ GO111MODULE=on GOPROXY=https://goproxy.cn go get -d ./...
 **通过环境变量，设置使用本地的Registry**
 
 ```
-#echo export CTR_REGISTRY=localhost:5000/flomesh >> ~/.bashrc
-#source ~/.bashrc
+echo export CTR_REGISTRY=localhost:5000/flomesh >> ~/.bashrc
+source ~/.bashrc
 ```
 
 **初始化.env，调整超时时间**
@@ -342,7 +342,7 @@ make kind-reset
 make kind-up
 ```
 
-### 3.5开启一个窗口监视pods的状态
+### 3.6开启一个窗口监视pods的状态
 
 ```
 watch -n 2 kubectl get pods -A -o wide
