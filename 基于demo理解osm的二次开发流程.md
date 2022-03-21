@@ -1,7 +1,3 @@
-
-
-# 基于demo理解osm的二次开发流程
-
 通过本文档，尝试让开发人员快速掌握OpenServiceMesh二次开发的流程。
 
 建议优选阅读 [demo/readme.md](https://github.com/flomesh-io/osm/tree/main/demo#readme)
@@ -29,8 +25,8 @@ GO111MODULE=on GOPROXY=https://goproxy.cn go get -d ./...
 **通过环境变量，设置使用本地的Registry**
 
 ```
-echo export CTR_REGISTRY=localhost:5000/flomesh >> ~/.bashrc
-source ~/.bashrc
+#echo export CTR_REGISTRY=localhost:5000/flomesh >> ~/.bashrc
+#source ~/.bashrc
 ```
 
 **初始化.env，调整超时时间**
@@ -171,14 +167,26 @@ chmod u+x ./scripts/dlv-port-forward-all.sh
 
 ### 1.7ARM64支持
 
-```
-#调整架构支持
-find charts -type f | xargs sed -i 's/amd64/arm64/g'
+#### 1.7.1架构调整
 
-#调整使用arm64的kindest/node镜像
+```
+find charts -type f | xargs sed -i 's/amd64/arm64/g'
+find demo -type f | xargs sed -i 's/amd64/arm64/g'
+```
+
+#### 1.7.2依赖镜像调整
+
+```
 sed -i 's/kind create cluster --name/kind create cluster --image kindest\/node-arm64:v1.20.15 --name/g' scripts/kind-with-registry.sh
 
-#osm-controller禁用wasm
+sed -i 's/image: mysql:5.6/image: devilbox\/mysql:mysql-8.0/g' demo/deploy-mysql.sh
+```
+
+#### 1.7.3禁用WASMStats
+
+```
+sed -i 's/enableWASMStats: true$/enableWASMStats: false/g' charts/osm/values.yaml
+
 sed -i 's/^FROM --platform=\$BUILDPLATFORM openservicemesh\/proxy-wasm-cpp-sdk/#FROM --platform=\$BUILDPLATFORM openservicemesh\/proxy-wasm-cpp-sdk/g' dockerfiles/Dockerfile.osm-controller
 sed -i 's/^WORKDIR \/wasm/#WORKDIR \/wasm/g' dockerfiles/Dockerfile.osm-controller
 sed -i 's/^COPY \.\/wasm \./#COPY \.\/wasm \./g' dockerfiles/Dockerfile.osm-controller
@@ -186,11 +194,21 @@ sed -i 's/^RUN \/build_wasm\.sh/#RUN \/build_wasm\.sh/g' dockerfiles/Dockerfile.
 sed -i 's/^COPY --from=wasm/#COPY --from=wasm/g' dockerfiles/Dockerfile.osm-controller
 ```
 
+#### 1.7.4暂关envoyproxy注入
+
+**注:源码硬编码**
+
+```
+sed -i '/\/\/ Check if we must inject the sidecar/i\\t\/\/ TODO: Cracked by baili, hard code' pkg/injector/webhook.go
+sed -i 's/inject, err := wh.mustInject/_, err := wh.mustInject/g' pkg/injector/webhook.go
+sed -i 's/else if !inject/else/g' pkg/injector/webhook.go
+```
+
 **备注，arm64尚未全部跑通，现存的问题:**
 
 ```
-A. 因osm-controller禁用wasm，envoy通讯相关会异常
-B. demo中mysql需要替换为arm64架构
+A. 禁用wasm stats
+B. 禁用envoyproxy
 ```
 
 ### 1.8.启动Kind集群
