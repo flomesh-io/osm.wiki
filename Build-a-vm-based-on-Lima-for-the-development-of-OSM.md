@@ -219,7 +219,11 @@ sudo swapoff -a
 sudo sed -ri 's/.*swap.*/#&/' /etc/fstab
 cat /etc/fstab
 
-sudo sed -i '$anet.netfilter.nf_conntrack_max = 131072' /etc/sysctl.conf
+sudo tee /etc/modprobe.d/nf_conntrack.conf <<-'EOF'
+options nf_conntrack hashsize=16384
+EOF
+
+#sudo sed -i '$anet.netfilter.nf_conntrack_max = 131072' /etc/sysctl.conf
 
 #Iptables allowed bridge flow check
 cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
