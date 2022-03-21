@@ -181,11 +181,10 @@ sed -i 's/kind create cluster --name/kind create cluster --image kindest\/node-a
 
 sed -i 's/image: mysql:5.6/image: devilbox\/mysql:mysql-8.0/g' demo/deploy-mysql.sh
 
-#envoyproxy/envoy:v1.21.1
-sed -i '/"--bootstrap-version 3",/d' pkg/injector/envoy_container.go
+#envoyproxy/envoy:v1.19.3
 sed -i 's/repository: envoyproxy\/envoy-alpine/repository: envoyproxy\/envoy/g' charts/osm/values.yaml
-sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d506982dde0039abd/envoy@sha256:17819036364635af25c54f4a5e163683b1dddad43479c2c5173338aa71746c98/g' charts/osm/values.yaml
-sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d506982dde0039abd/envoy@sha256:17819036364635af25c54f4a5e163683b1dddad43479c2c5173338aa71746c98/g' charts/osm/values.schema.json
+sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d506982dde0039abd/envoy@sha256:9bbd3140c7ba67e32ecdf1731c03f010e2de386ef84d215023327624fc2c37ae/g' charts/osm/values.yaml
+sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d506982dde0039abd/envoy@sha256:9bbd3140c7ba67e32ecdf1731c03f010e2de386ef84d215023327624fc2c37ae/g' charts/osm/values.schema.json
 ```
 
 #### 1.7.3暂关WASMStats
