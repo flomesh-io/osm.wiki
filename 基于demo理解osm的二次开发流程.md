@@ -180,6 +180,11 @@ find demo -type f | xargs sed -i 's/amd64/arm64/g'
 sed -i 's/kind create cluster --name/kind create cluster --image kindest\/node-arm64:v1.20.15 --name/g' scripts/kind-with-registry.sh
 
 sed -i 's/image: mysql:5.6/image: devilbox\/mysql:mysql-8.0/g' demo/deploy-mysql.sh
+
+#envoyproxy/envoy:v1.21.1
+sed -i 's/repository: envoyproxy\/envoy-alpine/repository: envoyproxy\/envoy/g' charts/osm/values.yaml
+sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d506982dde0039abd/envoy@sha256:17819036364635af25c54f4a5e163683b1dddad43479c2c5173338aa71746c98/g' charts/osm/values.yaml
+sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d506982dde0039abd/envoy@sha256:17819036364635af25c54f4a5e163683b1dddad43479c2c5173338aa71746c98/g' charts/osm/values.schema.json
 ```
 
 #### 1.7.3暂关WASMStats
@@ -194,14 +199,12 @@ sed -i 's/^RUN \/build_wasm\.sh/#RUN \/build_wasm\.sh/g' dockerfiles/Dockerfile.
 sed -i 's/^COPY --from=wasm/#COPY --from=wasm/g' dockerfiles/Dockerfile.osm-controller
 ```
 
-#### 1.7.4暂关envoyproxy注入
-
-**注:源码硬编码**
+#### ~~1.7.4暂关envoyproxy注入（不要执行！！！）~~
 
 ```
-sed -i '/\/\/ Check if we must inject the sidecar/i\\t\/\/ TODO: Cracked by baili, hard code' pkg/injector/webhook.go
-sed -i 's/inject, err := wh.mustInject/_, err := wh.mustInject/g' pkg/injector/webhook.go
-sed -i 's/else if !inject/else/g' pkg/injector/webhook.go
+#sed -i '/\/\/ Check if we must inject the sidecar/i\\t\/\/ TODO: Cracked by baili, hard #code' pkg/injector/webhook.go
+#sed -i 's/inject, err := wh.mustInject/_, err := wh.mustInject/g' pkg/injector/webhook.go
+#sed -i 's/else if !inject/else/g' pkg/injector/webhook.go
 ```
 
 **备注，arm64尚未全部跑通，现存的问题:**
