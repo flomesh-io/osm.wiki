@@ -199,14 +199,6 @@ sed -i 's/^RUN \/build_wasm\.sh/#RUN \/build_wasm\.sh/g' dockerfiles/Dockerfile.
 sed -i 's/^COPY --from=wasm/#COPY --from=wasm/g' dockerfiles/Dockerfile.osm-controller
 ```
 
-#### ~~1.7.4暂关envoyproxy注入（不要执行！！！）~~
-
-```
-#sed -i '/\/\/ Check if we must inject the sidecar/i\\t\/\/ TODO: Cracked by baili, hard #code' pkg/injector/webhook.go
-#sed -i 's/inject, err := wh.mustInject/_, err := wh.mustInject/g' pkg/injector/webhook.go
-#sed -i 's/else if !inject/else/g' pkg/injector/webhook.go
-```
-
 **备注，现存的问题:**
 
 ```
