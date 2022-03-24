@@ -1,3 +1,5 @@
+# 基于demo理解osm的二次开发流程
+
 通过本文档，尝试让开发人员快速掌握OpenServiceMesh二次开发的流程。
 
 建议优选阅读 [demo/readme.md](https://github.com/flomesh-io/osm/tree/main/demo#readme)
@@ -29,12 +31,14 @@ echo export CTR_REGISTRY=localhost:5000/flomesh >> ~/.bashrc
 source ~/.bashrc
 ```
 
-**初始化.env，调整超时时间**
+**初始化.env，调整环境变量**
 
 ```
 make .env
-sed -i 's/# export TIMEOUT=90s/export TIMEOUT=900s/g' .env
+sed -i 's/^# export TIMEOUT=90s/export TIMEOUT=900s/g' .env
 sed -i 's/localhost:5000$/localhost:5000\/flomesh/g' .env
+sed -i 's/^# export CTR_TAG=.*/export CTR_TAG=latest/g' .env
+sed -i 's/^#export USE_PRIVATE_REGISTRY=.*/export USE_PRIVATE_REGISTRY=true/g' .env
 ```
 
 ### 1.3支持远程调试模式
@@ -107,7 +111,7 @@ sed -i 's/CH go/CH GO111MODULE=on GOPROXY=https:\/\/goproxy.cn go/g' dockerfiles
 sed -i 's/CH go/CH GO111MODULE=on GOPROXY=https:\/\/goproxy.cn go/g' dockerfiles/Dockerfile.osm-controller
 ```
 
-### 1.5丰富image里常用的操作指令
+### 1.5丰富镜像里常用的操作指令
 
 ```
 sed -i 's#gcr.io/distroless/base#--platform=$BUILDPLATFORM busybox:1.33#g' dockerfiles/Dockerfile.demo
@@ -236,9 +240,11 @@ sed -i '/export CTR_REGISTRY_PASSWORD=/i\export CTR_REGISTRY_USERNAME=flomesh' .
 sed -i 's/^export CTR_REGISTRY_PASSWORD=.*/export CTR_REGISTRY_PASSWORD=flomesh/' .env
 ```
 
-## 2.清理images
+## 2.本地镜像加速
 
-### 2.1清理本地Registry上的images
+### 2.1清理本地镜像
+
+<!--非必要操作，根据自己的实际情况选择是否执行-->
 
 **获取本地Registry容器ID:**
 
@@ -260,20 +266,28 @@ docker restart $REGPOD
 curl http://localhost:5000/v2/_catalog
 ```
 
-### 2.2清理本地镜像
+### 2.2清理本机镜像
+
+<!--非必要操作，根据自己的实际情况选择是否执行-->
 
 ```
 docker ps -a | grep osm- | awk -F' ' '{print $1}' | xargs docker stop
 docker ps -a | grep osm- | awk -F' ' '{print $1}' | xargs docker rm
-docker images -a|grep localhost:5000 | awk -F ' ' '{print $1}' | xargs docker rmi
+docker images -a|grep localhost:5000/flomesh | awk -F ' ' '{print $3}' | xargs docker rmi
 docker images
 ```
+
+### 2.3本地镜像缓存
+
+#### 2.3.1 AMD64架构执行
+
+#### 2.3.2 ARM64架构执行
 
 ## 3.工程发布
 
 完成相关的功能代码修改后，执行如下操作
 
-### 3.1编译image文件
+### 3.1编译镜像文件
 
 #### 3.1.1 AMD64架构执行
 
@@ -293,7 +307,7 @@ make docker-build DOCKER_BUILDX_OUTPUT=type=docker
 docker images
 ```
 
-### 3.2上传image文件
+### 3.2上传镜像文件
 
 ```
 docker push localhost:5000/flomesh/osm-bootstrap
@@ -311,7 +325,7 @@ docker push localhost:5000/flomesh/init
 curl http://localhost:5000/v2/_catalog
 ```
 
-### 3.3更新values.yaml文件中image digest
+### 3.3更新values.yaml文件中镜像摘要
 
 ```
 sed -i "s/osmController: \".*\"/osmController: \"`make docker-digest-osm-controller | awk -F' ' '{print $2}'`\"/g" charts/osm/values.yaml
@@ -364,7 +378,7 @@ DOCKER_BUILDX_PLATFORM=linux/arm64 \
 ./scripts/dlv-port-forward-all.sh
 ```
 
-### 3.9 IDE里配置远程调试并运行
+### 3.9IDE里配置远程调试并运行
 
 ### 3.10调整流量策略并运行
 
@@ -374,5 +388,4 @@ demo/deploy-traffic-split.sh
 demo/deploy-traffic-target.sh
 demo/deploy-traffic-target-with-same-sa.sh
 ```
-
 **Enjoy it!**
