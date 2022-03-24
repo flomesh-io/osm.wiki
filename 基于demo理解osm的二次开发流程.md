@@ -242,7 +242,7 @@ sed -i 's/^export CTR_REGISTRY_PASSWORD=.*/export CTR_REGISTRY_PASSWORD=flomesh/
 
 ### 2.1清理本地镜像
 
-<!--非必要操作，根据自己的实际情况选择是否执行-->
+**非必要操作，根据自己的实际情况选择是否执行**
 
 **获取本地Registry容器ID:**
 
@@ -266,7 +266,7 @@ curl http://localhost:5000/v2/_catalog
 
 ### 2.2清理本机镜像
 
-<!--非必要操作，根据自己的实际情况选择是否执行-->
+**非必要操作，根据自己的实际情况选择是否执行**
 
 ```
 docker ps -a | grep osm- | awk -F' ' '{print $1}' | xargs docker stop
