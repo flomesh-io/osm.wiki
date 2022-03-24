@@ -1,5 +1,3 @@
-# 基于demo理解osm的二次开发流程
-
 通过本文档，尝试让开发人员快速掌握OpenServiceMesh二次开发的流程。
 
 建议优选阅读 [demo/readme.md](https://github.com/flomesh-io/osm/tree/main/demo#readme)
@@ -281,7 +279,93 @@ docker images
 
 #### 2.3.1 AMD64架构执行
 
+```
+docker pull docker.io/library/alpine:3
+docker pull docker.io/library/busybox:1.33
+docker pull docker.io/openservicemesh/proxy-wasm-cpp-sdk:956f0d500c380cc1656a2d861b7ee12c2515a664
+docker pull docker.io/library/golang:1.17
+docker pull docker.io/library/mysql:5.6
+docker pull docker.io/envoyproxy/envoy-alpine:v1.19.3
+docker pull docker.io/projectcontour/contour:v1.18.0
+docker pull docker.io/curlimages/curl:latest
+docker pull gcr.io/distroless/static:latest
+
+docker tag docker.io/library/alpine:3 localhost:5000/library/alpine:3
+docker tag docker.io/library/busybox:1.33 localhost:5000/library/busybox:1.33
+docker tag docker.io/openservicemesh/proxy-wasm-cpp-sdk:956f0d500c380cc1656a2d861b7ee12c2515a664 localhost:5000/openservicemesh/proxy-wasm-cpp-sdk:956f0d500c380cc1656a2d861b7ee12c2515a664
+docker tag docker.io/library/golang:1.17 localhost:5000/library/golang:1.17
+docker tag docker.io/library/mysql:5.6 localhost:5000/library/mysql:5.6
+docker tag docker.io/envoyproxy/envoy-alpine:v1.19.3 localhost:5000/envoyproxy/envoy-alpine:v1.19.3
+docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
+docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
+docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
+
+docker push localhost:5000/library/alpine:3
+docker push localhost:5000/library/busybox:1.33
+docker push localhost:5000/openservicemesh/proxy-wasm-cpp-sdk:956f0d500c380cc1656a2d861b7ee12c2515a664
+docker push localhost:5000/library/golang:1.17
+docker push localhost:5000/library/mysql:5.6
+docker push localhost:5000/envoyproxy/envoy-alpine:v1.19.3
+docker push localhost:5000/projectcontour/contour:v1.18.0
+docker push localhost:5000/curlimages/curl:latest
+docker push localhost:5000/distroless/static:latest
+
+find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/library/alpine:3#g'
+find dockerfiles -type f | xargs sed -i 's# busybox:1.33$# localhost:5000/library/busybox:1.33#g'
+find dockerfiles -type f | xargs sed -i 's# busybox:1.33 # localhost:5000/library/busybox:1.33 #g'
+find dockerfiles -type f | xargs sed -i 's# golang:\$GO_VERSION # localhost:5000/library/golang:$GO_VERSION #g'
+find dockerfiles -type f | xargs sed -i 's#gcr.io/distroless/static#localhost:5000/distroless/static#g'
+find dockerfiles -type f | xargs sed -i 's# openservicemesh/proxy-wasm-cpp-sdk# localhost:5000/openservicemesh/proxy-wasm-cpp-sdk#g'
+
+sed -i 's#image: mysql:5.6#image: localhost:5000/library/mysql:5.6#g' demo/deploy-mysql.sh
+sed -i 's#image: curlimages/curl#image: localhost:5000/curlimages/curl#g' demo/multicluster-fault-injection.sh
+sed -i 's#docker.io#localhost:5000#g' charts/osm/values.yaml
+sed -i 's#sidecarImage: envoyproxy/envoy-alpine:v1.19.3.*#sidecarImage: localhost:5000/envoyproxy/envoy-alpine:v1.19.3#g' charts/osm/values.yaml
+sed -i 's#curlImage: curlimages/curl#curlImage: localhost:5000/curlimages/curl#g' charts/osm/values.yaml
+```
+
 #### 2.3.2 ARM64架构执行
+
+```
+docker pull docker.io/library/arm64v8/alpine:3.12
+docker pull docker.io/library/busybox:1.33
+docker pull docker.io/library/golang:1.17
+docker pull docker.io/devilbox/mysql:mysql-8.0
+docker pull docker.io/envoyproxy/envoy:v1.19.3
+docker pull docker.io/projectcontour/contour:v1.18.0
+docker pull docker.io/curlimages/curl:latest
+docker pull gcr.io/distroless/static:latest
+
+docker tag docker.io/arm64v8/alpine:3.12 localhost:5000/arm64v8/alpine:3.12
+docker tag docker.io/library/busybox:1.33 localhost:5000/library/busybox:1.33
+docker tag docker.io/library/golang:1.17 localhost:5000/library/golang:1.17
+docker tag docker.io/devilbox/mysql:mysql-8.0 localhost:5000/devilbox/mysql:mysql-8.0
+docker tag docker.io/envoyproxy/envoy:v1.19.3 localhost:5000/envoyproxy/envoy:v1.19.3
+docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
+docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
+docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
+
+docker push localhost:5000/arm64v8/alpine:3.12
+docker push localhost:5000/library/busybox:1.33
+docker push localhost:5000/library/golang:1.17
+docker push localhost:5000/devilbox/mysql:mysql-8.0
+docker push localhost:5000/envoyproxy/envoy:v1.19.3
+docker push localhost:5000/projectcontour/contour:v1.18.0
+docker push localhost:5000/curlimages/curl:latest
+docker push localhost:5000/distroless/static:latest
+
+find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/arm64v8/alpine:3.12#g'
+find dockerfiles -type f | xargs sed -i 's# busybox:1.33$# localhost:5000/library/busybox:1.33#g'
+find dockerfiles -type f | xargs sed -i 's# busybox:1.33 # localhost:5000/library/busybox:1.33 #g'
+find dockerfiles -type f | xargs sed -i 's# golang:\$GO_VERSION # localhost:5000/library/golang:$GO_VERSION #g'
+find dockerfiles -type f | xargs sed -i 's#gcr.io/distroless/static#localhost:5000/distroless/static#g'
+
+sed -i 's# devilbox/mysql:mysql-8.0# localhost:5000/devilbox/mysql:mysql-8.0#g' demo/deploy-mysql.sh
+sed -i 's# curlimages/curl# localhost:5000/devilbox/curlimages/curl#g' demo/multicluster-fault-injection.sh
+sed -i 's#docker.io#localhost:5000#g' charts/osm/values.yaml
+sed -i 's#sidecarImage: envoyproxy/envoy.*#sidecarImage: localhost:5000/envoyproxy/envoy:v1.19.3#g' charts/osm/values.yaml
+sed -i 's#curlImage: curlimages/curl#curlImage: localhost:5000/curlimages/curl#g' charts/osm/values.yaml
+```
 
 ## 3.工程发布
 
