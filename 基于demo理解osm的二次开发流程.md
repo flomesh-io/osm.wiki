@@ -244,24 +244,19 @@ sed -i 's/^export CTR_REGISTRY_PASSWORD=.*/export CTR_REGISTRY_PASSWORD=flomesh/
 
 **非必要操作，根据自己的实际情况选择是否执行**
 
-**获取本地Registry容器ID:**
-
-```
-REGPOD="$(docker ps --filter 'name=kind-registry' |tail -n 1| awk 'NR==1{print $1}')"
-```
-
 **清理本地Registry上的镜像**
 
 ```
+REGPOD="$(docker ps --filter 'name=kind-registry' |tail -n 1| awk 'NR==1{print $1}')"
 docker exec $REGPOD  bin/registry garbage-collect /etc/docker/registry/config.yml
-docker exec $REGPOD rm -rf /var/lib/registry/docker/registry/v2/repositories
+docker exec $REGPOD rm -rf /var/lib/registry/docker/registry/v2/repositories/flomesh
 docker restart $REGPOD
 ```
 
 **查看本地Registry上的镜像**
 
 ```
-curl http://localhost:5000/v2/_catalog
+curl http://localhost:5000/v2/_catalog | jq
 ```
 
 ### 2.2清理本机镜像
@@ -289,6 +284,7 @@ docker pull docker.io/envoyproxy/envoy-alpine:v1.19.3
 docker pull docker.io/projectcontour/contour:v1.18.0
 docker pull docker.io/curlimages/curl:latest
 docker pull gcr.io/distroless/static:latest
+docker pull docker.io/naqvis/pipy-pjs:0.22.0-31
 
 docker tag docker.io/library/alpine:3 localhost:5000/library/alpine:3
 docker tag docker.io/library/busybox:1.33 localhost:5000/library/busybox:1.33
@@ -299,6 +295,7 @@ docker tag docker.io/envoyproxy/envoy-alpine:v1.19.3 localhost:5000/envoyproxy/e
 docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
 docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
 docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
+docker tag docker.io/naqvis/pipy-pjs:0.22.0-31 localhost:5000/naqvis/pipy-pjs:0.22.0-31
 
 docker push localhost:5000/library/alpine:3
 docker push localhost:5000/library/busybox:1.33
@@ -309,6 +306,7 @@ docker push localhost:5000/envoyproxy/envoy-alpine:v1.19.3
 docker push localhost:5000/projectcontour/contour:v1.18.0
 docker push localhost:5000/curlimages/curl:latest
 docker push localhost:5000/distroless/static:latest
+docker push localhost:5000/naqvis/pipy-pjs:0.22.0-31
 
 find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/library/alpine:3#g'
 find dockerfiles -type f | xargs sed -i 's# busybox:1.33$# localhost:5000/library/busybox:1.33#g'
@@ -327,7 +325,7 @@ sed -i 's#curlImage: curlimages/curl#curlImage: localhost:5000/curlimages/curl#g
 #### 2.3.2 ARM64架构执行
 
 ```
-docker pull docker.io/library/arm64v8/alpine:3.12
+docker pull docker.io/arm64v8/alpine:3.12
 docker pull docker.io/library/busybox:1.33
 docker pull docker.io/library/golang:1.17
 docker pull docker.io/devilbox/mysql:mysql-8.0
@@ -335,6 +333,8 @@ docker pull docker.io/envoyproxy/envoy:v1.19.3
 docker pull docker.io/projectcontour/contour:v1.18.0
 docker pull docker.io/curlimages/curl:latest
 docker pull gcr.io/distroless/static:latest
+docker pull docker.io/naqvis/pipy-pjs:0.22.0-31
+#docker pull docker.io/naqvis/proxy-wasm-cpp-sdk:v2
 
 docker tag docker.io/arm64v8/alpine:3.12 localhost:5000/arm64v8/alpine:3.12
 docker tag docker.io/library/busybox:1.33 localhost:5000/library/busybox:1.33
@@ -344,6 +344,8 @@ docker tag docker.io/envoyproxy/envoy:v1.19.3 localhost:5000/envoyproxy/envoy:v1
 docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
 docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
 docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
+docker tag docker.io/naqvis/pipy-pjs:0.22.0-31 localhost:5000/naqvis/pipy-pjs:0.22.0-31
+#docker tag docker.io/naqvis/proxy-wasm-cpp-sdk:v2 localhost:5000/naqvis/proxy-wasm-cpp-sdk:v2
 
 docker push localhost:5000/arm64v8/alpine:3.12
 docker push localhost:5000/library/busybox:1.33
@@ -353,12 +355,15 @@ docker push localhost:5000/envoyproxy/envoy:v1.19.3
 docker push localhost:5000/projectcontour/contour:v1.18.0
 docker push localhost:5000/curlimages/curl:latest
 docker push localhost:5000/distroless/static:latest
+docker push localhost:5000/naqvis/pipy-pjs:0.22.0-31
+#docker push localhost:5000/naqvis/proxy-wasm-cpp-sdk:v2
 
 find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/arm64v8/alpine:3.12#g'
 find dockerfiles -type f | xargs sed -i 's# busybox:1.33$# localhost:5000/library/busybox:1.33#g'
 find dockerfiles -type f | xargs sed -i 's# busybox:1.33 # localhost:5000/library/busybox:1.33 #g'
 find dockerfiles -type f | xargs sed -i 's# golang:\$GO_VERSION # localhost:5000/library/golang:$GO_VERSION #g'
 find dockerfiles -type f | xargs sed -i 's#gcr.io/distroless/static#localhost:5000/distroless/static#g'
+find dockerfiles -type f | xargs sed -i 's#openservicemesh/proxy-wasm-cpp-sdk:.* AS#localhost:5000/naqvis/proxy-wasm-cpp-sdk:v2 AS#g'
 
 sed -i 's# devilbox/mysql:mysql-8.0# localhost:5000/devilbox/mysql:mysql-8.0#g' demo/deploy-mysql.sh
 sed -i 's# curlimages/curl# localhost:5000/devilbox/curlimages/curl#g' demo/multicluster-fault-injection.sh
@@ -371,32 +376,42 @@ sed -i 's#curlImage: curlimages/curl#curlImage: localhost:5000/curlimages/curl#g
 
 完成相关的功能代码修改后，执行如下操作
 
-### 3.1编译镜像文件
+### 3.1sidecar替换为pipy
 
-#### 3.1.1 AMD64架构执行
+```
+sed -i 's#sidecarImage: .*#sidecarImage: localhost:5000/naqvis/pipy-pjs:0.22.0-31#g' charts/osm/values.yaml
+sed -i 's#repository: envoyproxy/envoy#repository: naqvis/pipy-pjs#g' charts/osm/values.yaml
+sed -i 's#tag: v1.19.3#tag: 0.22.0-31#g' charts/osm/values.yaml
+```
+
+### 3.2编译镜像文件
+
+#### 3.2.1 AMD64架构执行
 
 ```
 make docker-build DOCKER_BUILDX_OUTPUT=type=docker
 
-docker images
+docker images | grep flomesh
 ```
 
-#### 3.1.2 ARM64架构执行
+#### 3.2.2 ARM64架构执行
 
 ```
 TARGETS=linux/arm64 \
 DOCKER_BUILDX_PLATFORM=linux/arm64 \
 make docker-build DOCKER_BUILDX_OUTPUT=type=docker
 
-docker images
+docker images | grep flomesh
 ```
 
-### 3.2上传镜像文件
+### 3.3上传镜像文件
 
 ```
+docker push localhost:5000/flomesh/osm-healthcheck
+docker push localhost:5000/flomesh/osm-preinstall
 docker push localhost:5000/flomesh/osm-bootstrap
-docker push localhost:5000/flomesh/osm-injector
 docker push localhost:5000/flomesh/osm-controller
+docker push localhost:5000/flomesh/osm-injector
 docker push localhost:5000/flomesh/tcp-client
 docker push localhost:5000/flomesh/tcp-echo-server
 docker push localhost:5000/flomesh/bookwarehouse
@@ -406,10 +421,10 @@ docker push localhost:5000/flomesh/bookbuyer
 docker push localhost:5000/flomesh/osm-crds
 docker push localhost:5000/flomesh/init
 
-curl http://localhost:5000/v2/_catalog
+curl http://localhost:5000/v2/_catalog | jq
 ```
 
-### 3.3更新values.yaml文件中镜像摘要
+### 3.4更新values.yaml文件中镜像摘要
 
 ```
 sed -i "s/osmController: \".*\"/osmController: \"`make docker-digest-osm-controller | awk -F' ' '{print $2}'`\"/g" charts/osm/values.yaml
@@ -417,9 +432,11 @@ sed -i "s/osmInjector: \".*\"/osmInjector: \"`make docker-digest-osm-injector | 
 sed -i "s/osmSidecarInit: \".*\"/osmSidecarInit: \"`make docker-digest-init | awk -F' ' '{print $2}'`\"/g" charts/osm/values.yaml
 sed -i "s/osmCRDs: \".*\"/osmCRDs: \"`make docker-digest-osm-crds | awk -F' ' '{print $2}'`\"/g" charts/osm/values.yaml
 sed -i "s/osmBootstrap: \".*\"/osmBootstrap: \"`make docker-digest-osm-bootstrap | awk -F' ' '{print $2}'`\"/g" charts/osm/values.yaml
+sed -i "s/osmPreinstall: \".*\"/osmPreinstall: \"`make docker-digest-osm-preinstall | awk -F' ' '{print $2}'`\"/g" charts/osm/values.yaml
+sed -i "s/osmHealthcheck: \".*\"/osmHealthcheck: \"`make docker-digest-osm-healthcheck | awk -F' ' '{print $2}'`\"/g" charts/osm/values.yaml
 ```
 
-### 3.4编译osm
+### 3.5编译osm
 
 ```
 rm -rf bin/osm
@@ -427,28 +444,28 @@ rm -rf cmd/cli/chart.tgz
 make build-osm
 ```
 
-### 3.5重启kind集群
+### 3.6重启kind集群
 
 ```
 make kind-reset
 make kind-up
 ```
 
-### 3.6开启一个窗口监视pods的状态
+### 3.7开启一个窗口监视pods的状态
 
 ```
 watch -n 2 kubectl get pods -A -o wide
 ```
 
-### 3.7运行demo
+### 3.8运行demo
 
-#### 3.7.1 AMD64架构执行
+#### 3.8.1 AMD64架构执行
 
 ```
 ./demo/run-osm-demo.sh
 ```
 
-#### 3.7.2 ARM64架构执行
+#### 3.8.2 ARM64架构执行
 
 ```
 TARGETS=linux/arm64 \
@@ -456,15 +473,15 @@ DOCKER_BUILDX_PLATFORM=linux/arm64 \
 ./demo/run-osm-demo.sh
 ```
 
-### 3.8打开调试端口转发
+### 3.9打开调试端口转发
 
 ```
 ./scripts/dlv-port-forward-all.sh
 ```
 
-### 3.9IDE里配置远程调试并运行
+### 3.10IDE里配置远程调试并运行
 
-### 3.10调整流量策略并运行
+### 3.11调整流量策略并运行
 
 ```
 demo/deploy-traffic-specs.sh
