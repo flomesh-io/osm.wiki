@@ -382,6 +382,7 @@ sed -i 's#curlImage: curlimages/curl#curlImage: localhost:5000/curlimages/curl#g
 sed -i 's#sidecarImage: .*#sidecarImage: localhost:5000/naqvis/pipy-pjs:0.22.0-31#g' charts/osm/values.yaml
 sed -i 's#repository: envoyproxy/envoy#repository: naqvis/pipy-pjs#g' charts/osm/values.yaml
 sed -i 's#tag: v1.19.3#tag: 0.22.0-31#g' charts/osm/values.yaml
+sed -i '/COPY --from=builder \/osm\/osm-controller \//aCOPY pipyrepo \/repo' dockerfiles/Dockerfile.osm-controller
 ```
 
 ### 3.2编译镜像文件
