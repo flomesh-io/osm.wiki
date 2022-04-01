@@ -189,7 +189,7 @@ sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d50
 sed -i 's/envoy-alpine@sha256:6502a637c6c5fba4d03d0672d878d12da4bcc7a0d0fb3f1d506982dde0039abd/envoy@sha256:9bbd3140c7ba67e32ecdf1731c03f010e2de386ef84d215023327624fc2c37ae/g' charts/osm/values.schema.json
 ```
 
-#### 1.7.3暂关WASMStats
+### 1.8暂关WASMStats
 
 ```
 sed -i 's/enableWASMStats: true$/enableWASMStats: false/g' charts/osm/values.yaml
@@ -207,15 +207,15 @@ sed -i 's/^COPY --from=wasm/#COPY --from=wasm/g' dockerfiles/Dockerfile.osm-cont
 A. 暂关wasm stats
 ```
 
-### 1.8.启动Kind集群
+### 1.9.启动Kind集群
 
 ```
 make kind-up
 ```
 
-### 1.9设置secret
+### 1.10设置secret
 
-#### 1.9.1创建secret
+#### 1.10.1创建secret
 
 **只需执行一次，后续再发布时，本步骤可忽略**
 
@@ -231,7 +231,7 @@ create secret docker-registry acr-creds \
 kubectl get secret acr-creds --namespace=osm-system
 ```
 
-#### 1.9.2设置.env文件secret
+#### 1.10.2设置.env文件secret
 
 ```
 sed -i '/export CTR_REGISTRY_PASSWORD=/i\export CTR_REGISTRY_USERNAME=flomesh' .env
@@ -284,7 +284,7 @@ docker pull docker.io/envoyproxy/envoy-alpine:v1.19.3
 docker pull docker.io/projectcontour/contour:v1.18.0
 docker pull docker.io/curlimages/curl:latest
 docker pull gcr.io/distroless/static:latest
-docker pull docker.io/naqvis/pipy-pjs:0.22.0-31
+docker pull docker.io/flomesh/pipy-pjs-nightly:202203311046
 
 docker tag docker.io/library/alpine:3 localhost:5000/library/alpine:3
 docker tag docker.io/library/busybox:1.33 localhost:5000/library/busybox:1.33
@@ -295,7 +295,7 @@ docker tag docker.io/envoyproxy/envoy-alpine:v1.19.3 localhost:5000/envoyproxy/e
 docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
 docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
 docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
-docker tag docker.io/naqvis/pipy-pjs:0.22.0-31 localhost:5000/naqvis/pipy-pjs:0.22.0-31
+docker tag docker.io/flomesh/pipy-pjs-nightly:202203311046 localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 
 docker push localhost:5000/library/alpine:3
 docker push localhost:5000/library/busybox:1.33
@@ -306,7 +306,7 @@ docker push localhost:5000/envoyproxy/envoy-alpine:v1.19.3
 docker push localhost:5000/projectcontour/contour:v1.18.0
 docker push localhost:5000/curlimages/curl:latest
 docker push localhost:5000/distroless/static:latest
-docker push localhost:5000/naqvis/pipy-pjs:0.22.0-31
+docker push localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 
 find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/library/alpine:3#g'
 find dockerfiles -type f | xargs sed -i 's# busybox:1.33$# localhost:5000/library/busybox:1.33#g'
@@ -333,7 +333,7 @@ docker pull docker.io/envoyproxy/envoy:v1.19.3
 docker pull docker.io/projectcontour/contour:v1.18.0
 docker pull docker.io/curlimages/curl:latest
 docker pull gcr.io/distroless/static:latest
-docker pull docker.io/naqvis/pipy-pjs:0.22.0-31
+docker pull docker.io/flomesh/pipy-pjs-nightly:202203311046
 #docker pull docker.io/naqvis/proxy-wasm-cpp-sdk:v2
 
 docker tag docker.io/arm64v8/alpine:3.12 localhost:5000/arm64v8/alpine:3.12
@@ -344,7 +344,7 @@ docker tag docker.io/envoyproxy/envoy:v1.19.3 localhost:5000/envoyproxy/envoy:v1
 docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
 docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
 docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
-docker tag docker.io/naqvis/pipy-pjs:0.22.0-31 localhost:5000/naqvis/pipy-pjs:0.22.0-31
+docker tag docker.io/flomesh/pipy-pjs-nightly:202203311046 localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 #docker tag docker.io/naqvis/proxy-wasm-cpp-sdk:v2 localhost:5000/naqvis/proxy-wasm-cpp-sdk:v2
 
 docker push localhost:5000/arm64v8/alpine:3.12
@@ -355,7 +355,7 @@ docker push localhost:5000/envoyproxy/envoy:v1.19.3
 docker push localhost:5000/projectcontour/contour:v1.18.0
 docker push localhost:5000/curlimages/curl:latest
 docker push localhost:5000/distroless/static:latest
-docker push localhost:5000/naqvis/pipy-pjs:0.22.0-31
+docker push localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 #docker push localhost:5000/naqvis/proxy-wasm-cpp-sdk:v2
 
 find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/arm64v8/alpine:3.12#g'
@@ -379,9 +379,9 @@ sed -i 's#curlImage: curlimages/curl#curlImage: localhost:5000/curlimages/curl#g
 ### 3.1sidecar替换为pipy
 
 ```
-sed -i 's#sidecarImage: .*#sidecarImage: localhost:5000/naqvis/pipy-pjs:0.22.0-31#g' charts/osm/values.yaml
-sed -i 's#repository: envoyproxy/envoy#repository: naqvis/pipy-pjs#g' charts/osm/values.yaml
-sed -i 's#tag: v1.19.3#tag: 0.22.0-31#g' charts/osm/values.yaml
+sed -i 's#sidecarImage: .*#sidecarImage: localhost:5000/flomesh/pipy-pjs-nightly:202203311046#g' charts/osm/values.yaml
+sed -i 's#repository: envoyproxy/envoy#repository: flomesh/pipy-pjs-nightly#g' charts/osm/values.yaml
+sed -i 's#tag: v1.19.3#tag: 202203311046#g' charts/osm/values.yaml
 sed -i '/COPY --from=builder \/osm\/osm-controller \//aCOPY pipyrepo \/repo' dockerfiles/Dockerfile.osm-controller
 ```
 
@@ -421,6 +421,7 @@ docker push localhost:5000/flomesh/bookthief
 docker push localhost:5000/flomesh/bookbuyer
 docker push localhost:5000/flomesh/osm-crds
 docker push localhost:5000/flomesh/init
+docker push localhost:5000/flomesh/pipy-pjs-nightly
 
 curl http://localhost:5000/v2/_catalog | jq
 ```
