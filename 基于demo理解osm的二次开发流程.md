@@ -39,6 +39,14 @@ sed -i 's/^# export CTR_TAG=.*/export CTR_TAG=latest/g' .env
 sed -i 's/^#export USE_PRIVATE_REGISTRY=.*/export USE_PRIVATE_REGISTRY=true/g' .env
 ```
 
+**arm64下额外执行:**
+
+```
+echo export TARGETS=linux/arm64 >> ~/.bashrc
+echo export DOCKER_BUILDX_PLATFORM=linux/arm64 >> ~/.bashrc
+source ~/.bashrc
+```
+
 ### 1.3支持远程调试模式
 
 #### 1.3.1注入远程调试工具dlv
@@ -283,8 +291,8 @@ docker pull docker.io/library/mysql:5.6
 docker pull docker.io/envoyproxy/envoy-alpine:v1.19.3
 docker pull docker.io/projectcontour/contour:v1.18.0
 docker pull docker.io/curlimages/curl:latest
+docker pull docker.io/flomesh/pipy-nightly:latest
 docker pull gcr.io/distroless/static:latest
-docker pull docker.io/flomesh/pipy-pjs-nightly:202203311046
 
 docker tag docker.io/library/alpine:3 localhost:5000/library/alpine:3
 docker tag docker.io/library/busybox:1.33 localhost:5000/library/busybox:1.33
@@ -294,8 +302,8 @@ docker tag docker.io/library/mysql:5.6 localhost:5000/library/mysql:5.6
 docker tag docker.io/envoyproxy/envoy-alpine:v1.19.3 localhost:5000/envoyproxy/envoy-alpine:v1.19.3
 docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
 docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
+docker tag docker.io/flomesh/pipy-nightly:latest localhost:5000/flomesh/pipy-nightly:latest
 docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
-docker tag docker.io/flomesh/pipy-pjs-nightly:202203311046 localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 
 docker push localhost:5000/library/alpine:3
 docker push localhost:5000/library/busybox:1.33
@@ -305,8 +313,8 @@ docker push localhost:5000/library/mysql:5.6
 docker push localhost:5000/envoyproxy/envoy-alpine:v1.19.3
 docker push localhost:5000/projectcontour/contour:v1.18.0
 docker push localhost:5000/curlimages/curl:latest
+docker push localhost:5000/flomesh/pipy-nightly:latest
 docker push localhost:5000/distroless/static:latest
-docker push localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 
 find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/library/alpine:3#g'
 find dockerfiles -type f | xargs sed -i 's# busybox:1.33$# localhost:5000/library/busybox:1.33#g'
@@ -332,8 +340,8 @@ docker pull docker.io/devilbox/mysql:mysql-8.0
 docker pull docker.io/envoyproxy/envoy:v1.19.3
 docker pull docker.io/projectcontour/contour:v1.18.0
 docker pull docker.io/curlimages/curl:latest
+docker pull docker.io/flomesh/pipy-nightly:latest
 docker pull gcr.io/distroless/static:latest
-docker pull docker.io/flomesh/pipy-pjs-nightly:202203311046
 #docker pull docker.io/naqvis/proxy-wasm-cpp-sdk:v2
 
 docker tag docker.io/arm64v8/alpine:3.12 localhost:5000/arm64v8/alpine:3.12
@@ -343,8 +351,8 @@ docker tag docker.io/devilbox/mysql:mysql-8.0 localhost:5000/devilbox/mysql:mysq
 docker tag docker.io/envoyproxy/envoy:v1.19.3 localhost:5000/envoyproxy/envoy:v1.19.3
 docker tag docker.io/projectcontour/contour:v1.18.0 localhost:5000/projectcontour/contour:v1.18.0
 docker tag docker.io/curlimages/curl:latest localhost:5000/curlimages/curl:latest
+docker tag docker.io/flomesh/pipy-nightly:latest localhost:5000/flomesh/pipy-nightly:latest
 docker tag gcr.io/distroless/static:latest localhost:5000/distroless/static:latest
-docker tag docker.io/flomesh/pipy-pjs-nightly:202203311046 localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 #docker tag docker.io/naqvis/proxy-wasm-cpp-sdk:v2 localhost:5000/naqvis/proxy-wasm-cpp-sdk:v2
 
 docker push localhost:5000/arm64v8/alpine:3.12
@@ -354,8 +362,8 @@ docker push localhost:5000/devilbox/mysql:mysql-8.0
 docker push localhost:5000/envoyproxy/envoy:v1.19.3
 docker push localhost:5000/projectcontour/contour:v1.18.0
 docker push localhost:5000/curlimages/curl:latest
+docker push localhost:5000/flomesh/pipy-nightly:latest
 docker push localhost:5000/distroless/static:latest
-docker push localhost:5000/flomesh/pipy-pjs-nightly:202203311046
 #docker push localhost:5000/naqvis/proxy-wasm-cpp-sdk:v2
 
 find dockerfiles -type f | xargs sed -i 's# alpine:3$# localhost:5000/arm64v8/alpine:3.12#g'
@@ -379,30 +387,18 @@ sed -i 's#curlImage: curlimages/curl#curlImage: localhost:5000/curlimages/curl#g
 ### 3.1sidecar替换为pipy
 
 ```
-sed -i 's#sidecarImage: .*#sidecarImage: localhost:5000/flomesh/pipy-pjs-nightly:202203311046#g' charts/osm/values.yaml
-sed -i 's#repository: envoyproxy/envoy#repository: flomesh/pipy-pjs-nightly#g' charts/osm/values.yaml
-sed -i 's#tag: v1.19.3#tag: 202203311046#g' charts/osm/values.yaml
+sed -i 's#sidecarImage: .*#sidecarImage: localhost:5000/flomesh/pipy-nightly:latest#g' charts/osm/values.yaml
+sed -i 's#repository: envoyproxy/envoy#repository: flomesh/pipy-nightly#g' charts/osm/values.yaml
+sed -i 's#tag: v1.19.3#tag: latest#g' charts/osm/values.yaml
 sed -i '/COPY --from=builder \/osm\/osm-controller \//aCOPY pipyrepo \/repo' dockerfiles/Dockerfile.osm-controller
 ```
 
 ### 3.2编译镜像文件
 
-#### 3.2.1 AMD64架构执行
-
 ```
 make docker-build DOCKER_BUILDX_OUTPUT=type=docker
 
-docker images | grep flomesh
-```
-
-#### 3.2.2 ARM64架构执行
-
-```
-TARGETS=linux/arm64 \
-DOCKER_BUILDX_PLATFORM=linux/arm64 \
-make docker-build DOCKER_BUILDX_OUTPUT=type=docker
-
-docker images | grep flomesh
+docker images | grep localhost:5000/flomesh
 ```
 
 ### 3.3上传镜像文件
@@ -421,7 +417,6 @@ docker push localhost:5000/flomesh/bookthief
 docker push localhost:5000/flomesh/bookbuyer
 docker push localhost:5000/flomesh/osm-crds
 docker push localhost:5000/flomesh/init
-docker push localhost:5000/flomesh/pipy-pjs-nightly
 
 curl http://localhost:5000/v2/_catalog | jq
 ```
@@ -461,17 +456,7 @@ watch -n 2 kubectl get pods -A -o wide
 
 ### 3.8运行demo
 
-#### 3.8.1 AMD64架构执行
-
 ```
-./demo/run-osm-demo.sh
-```
-
-#### 3.8.2 ARM64架构执行
-
-```
-TARGETS=linux/arm64 \
-DOCKER_BUILDX_PLATFORM=linux/arm64 \
 ./demo/run-osm-demo.sh
 ```
 
