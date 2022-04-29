@@ -247,7 +247,7 @@ sudo apt -y update
 ```
 sudo apt install -y kubelet=1.23.4-00 kubeadm=1.23.4-00 kubectl=1.23.4-00
 
-sudo curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.10.0/kind-linux-arm64
+sudo curl -Lo ./kind https://kind.sigs.k8s.io/dl/latest/kind-linux-arm64
 sudo chmod a+x ./kind
 sudo cp ./kind /usr/local/sbin
 sudo rm -rf ./kind
