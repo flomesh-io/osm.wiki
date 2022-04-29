@@ -53,4 +53,4 @@
 | 51   | With SMI Traffic  Target validation enabled                  | Passed       | Passed       |
 | 52   | With SMI validation  disabled                                | Passed       | Passed       |
 
-Read more about [test.e2e.xlsx](test.e2e.xlsx)
+Read more about [test.e2e.xlsx](https://raw.githubusercontent.com/cybwan/osm.tests/main/test.e2e.xlsx)
