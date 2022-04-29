@@ -1,5 +1,3 @@
-# E2E test cases:
-
 | No   | Context                                                      | ARM64 Result | AMD64 Result |
 | ---- | ------------------------------------------------------------ | ------------ | ------------ |
 | 01   | CertManagerSimpleClientServer                                | Passed       | Passed       |
