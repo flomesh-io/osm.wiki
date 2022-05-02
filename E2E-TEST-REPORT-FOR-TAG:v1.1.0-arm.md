@@ -1,3 +1,5 @@
+Reference this guide for running e2e test : https://github.com/flomesh-io/osm/blob/main/tests/e2e/README.md. 
+
 | No   | Context                                                      | ARM64 Result | AMD64 Result |
 | ---- | ------------------------------------------------------------ | ------------ | ------------ |
 | 01   | CertManagerSimpleClientServer                                | Passed       | Passed       |
