@@ -65,6 +65,11 @@ OSM installed successfully in namespace [osm-system] with mesh name [osm]
 ## Install ingress-pipy:
 ```shell
 kubectl apply -f https://github.com/flomesh-io/traffic-guru/releases/download/v0.1.1-beta2/traffic-guru.yaml
+```
+
+The output is like below:
+```shell
+kubectl apply -f https://github.com/flomesh-io/traffic-guru/releases/download/v0.1.1-beta2/traffic-guru.yaml
 namespace/flomesh created
 customresourcedefinition.apiextensions.k8s.io/clusters.flomesh.io created
 customresourcedefinition.apiextensions.k8s.io/proxyprofiles.flomesh.io created
