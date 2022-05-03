@@ -1,5 +1,7 @@
+## Install KIND:
+Please refer to doc [Installation](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) to install KIND first.
 
-## Create a Kubernetes Cluster by kind:
+## Create a Kubernetes Cluster by KIND:
 ```shell
 cat <<EOF | kind create cluster --config=-
 kind: Cluster
