@@ -55,4 +55,4 @@ Follow this guide for running e2e test : https://github.com/flomesh-io/osm/blob/
 | 51   | With SMI Traffic  Target validation enabled                  | Passed       | Passed       |
 | 52   | With SMI validation  disabled                                | Passed       | Passed       |
 
-Read more about [test.e2e.xlsx](https://raw.githubusercontent.com/cybwan/osm.tests/main/test.e2e.xlsx)
+Read more about [test.e2e.xlsx](https://github.com/flomesh-io/osm/blob/flomesh/tests/e2e/test.e2e.xlsx?raw=true)
