@@ -3,10 +3,10 @@
 - Kubernetes 1.19+
 - [kind](https://kind.sigs.k8s.io)
 
-## Install kind:
+## Install kind
 Please refer to kind's [documentation](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) to install [kind](https://kind.sigs.k8s.io) first.
 
-## Create a Kubernetes Cluster by **kind**:
+## Create a Kubernetes Cluster by **kind**
 ```shell
 cat <<EOF | kind create cluster --config=-
 kind: Cluster
@@ -49,12 +49,12 @@ Have a nice day! 👋
 
 ```
 
-## Install OSM CLI:
+## Install OSM CLI
 
 Please refer to [Download and install the OSM command-line tool](https://release-v1-1.docs.openservicemesh.io/docs/getting_started/setup_osm/#download-and-install-the-osm-command-line-tool).
 
 
-## Install OSM to kubernetes cluster:
+## Install OSM to kubernetes cluster
 ```shell
 export osm_namespace=osm-system 
 export osm_mesh_name=osm 
@@ -67,7 +67,7 @@ You'll see the output like this:
 OSM installed successfully in namespace [osm-system] with mesh name [osm]
 ```
 
-## Install [FSM](https://github.com/flomesh-io/fsm):
+## Install [FSM](https://github.com/flomesh-io/fsm)
 
 [Helm](https://helm.sh) must be installed to use the charts.
 Please refer to Helm's [documentation](https://helm.sh/docs/) to get started.
