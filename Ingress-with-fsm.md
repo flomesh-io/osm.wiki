@@ -1,3 +1,8 @@
+## Prerequisites
+
+- Kubernetes 1.19+
+- [kind](https://kind.sigs.k8s.io)
+
 ## Install kind:
 Please refer to kind's [documentation](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) to install [kind](https://kind.sigs.k8s.io) first.
 
