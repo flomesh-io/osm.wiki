@@ -27,7 +27,7 @@ EOF
 ```
 
 You'll see the output like this:
-```shell
+```console
 Creating cluster "ingress-pipy" ...
  ✓ Ensuring node image (kindest/node:v1.21.10) 🖼
  ✓ Preparing nodes 📦
@@ -62,41 +62,35 @@ You'll see the output like this:
 OSM installed successfully in namespace [osm-system] with mesh name [osm]
 ```
 
-## Install ingress-pipy:
-```shell
-kubectl apply -f https://github.com/flomesh-io/traffic-guru/releases/download/v0.1.1-beta2/traffic-guru.yaml
+## Install [FSM](https://github.com/flomesh-io/fsm):
+
+[Helm](https://helm.sh) must be installed to use the charts.
+Please refer to Helm's [documentation](https://helm.sh/docs/) to get started.
+
+
+Once Helm is set up properly, add the repo as follows:
+
+```console
+helm repo add fsm https://flomesh-io.github.io/fsm
+```
+
+Then you're good to install FSM:
+
+```console
+helm install fsm fsm/fsm --namespace flomesh --create-namespace
 ```
 
 The output is like below:
-```shell
-kubectl apply -f https://github.com/flomesh-io/traffic-guru/releases/download/v0.1.1-beta2/traffic-guru.yaml
-namespace/flomesh created
-customresourcedefinition.apiextensions.k8s.io/clusters.flomesh.io created
-customresourcedefinition.apiextensions.k8s.io/proxyprofiles.flomesh.io created
-serviceaccount/traffic-guru created
-role.rbac.authorization.k8s.io/traffic-guru-leader-election-role created
-clusterrole.rbac.authorization.k8s.io/traffic-guru-role created
-rolebinding.rbac.authorization.k8s.io/traffic-guru-leader-election-rolebinding created
-clusterrolebinding.rbac.authorization.k8s.io/traffic-guru-rolebinding created
-configmap/bootstrap-config created
-configmap/connector-config created
-configmap/jobs-config created
-configmap/manager-config created
-configmap/mesh-config created
-configmap/repo-init-scripts created
-service/ingress-pipy-controller created
-service/repo-service created
-service/service-aggregator created
-service/webhook-service created
-deployment.apps/bootstrap created
-deployment.apps/ingress-pipy-controller created
-deployment.apps/operator-manager created
-deployment.apps/repo created
-job.batch/install-default-components created
-ingress.networking.k8s.io/ingress-repo created
-ingressclass.networking.k8s.io/pipy created
-mutatingwebhookconfiguration.admissionregistration.k8s.io/flomesh-mutating-webhook-configuration created
-validatingwebhookconfiguration.admissionregistration.k8s.io/flomesh-validating-webhook-configuration created
+```console
+❯ helm install fsm fsm/fsm --namespace flomesh --create-namespace
+NAME: fsm
+LAST DEPLOYED: Fri May 20 13:49:11 2022
+NAMESPACE: flomesh
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+Congratulations! The fsm control plane has been installed in your Kubernetes cluster!
 ```
 
 Waiting for the ingress-pipy-controller is up and running:
@@ -108,17 +102,17 @@ kubectl wait --namespace flomesh \
 ```
 
 After it's up, you'll see:
-```shell
+```console
 ❯ kubectl wait --namespace flomesh \
   --for=condition=ready pod \
   --selector=app.kubernetes.io/instance=ingress-pipy \
   --timeout=600s
-pod/ingress-pipy-controller-79d5fc6fdb-xl99v condition met
+pod/ingress-pipy-84db669d4d-c96nc condition met
 ```
 
 Apply kind specific patches to forward the hostPorts to the ingress controller, and schedule it to the custom labeled node.
 ```shell
-kubectl patch deployment -n flomesh ingress-pipy-controller -p \
+kubectl patch deployment -n flomesh ingress-pipy -p \
 '{
   "spec": {
     "template": {
@@ -162,7 +156,7 @@ osm namespace add "$pipy_ingress_namespace" --mesh-name "$osm_mesh_name" --disab
 ```
 
 You'll see:
-```shell
+```console
 osm namespace add "$pipy_ingress_namespace" --mesh-name "$osm_mesh_name" --disable-sidecar-injection
 Namespace [flomesh] successfully added to mesh [osm]
 ```
@@ -175,7 +169,7 @@ namespace/pipy-echo created
 ❯ osm namespace add pipy-echo
 Namespace [pipy-echo] successfully added to mesh [osm]
 
-❯ kubectl -n pipy-echo create deployment pipy-echo --image=flomesh/pipy:0.30.0-100-echo --port=8080
+❯ kubectl -n pipy-echo create deployment pipy-echo --image=flomesh/pipy:0.30.0-158-echo --port=8080
 deployment.apps/pipy-echo created
 
 ❯ kubectl -n pipy-echo create service clusterip pipy-echo --tcp=8080:8080
@@ -224,11 +218,11 @@ EOF
 ```
 
 Now, we expect external clients to be able to access the pipy-echo service for HTTP requests:
-```shell
+```console
 ❯ curl -i "http://$pipy_ingress_host:$pipy_ingress_port/echo"
 HTTP/1.1 200 OK
 x-envoy-upstream-service-time: 0
-date: Tue, 03 May 2022 05:02:44 GMT
+date: Fri, 20 May 2022 05:57:04 GMT
 server: envoy
 content-length: 11
 connection: keep-alive
