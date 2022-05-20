@@ -1,7 +1,7 @@
-## Install KIND:
-Please refer to doc [Installation](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) to install KIND first.
+## Install kind:
+Please refer to kind's [documentation](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) to install [kind](https://kind.sigs.k8s.io) first.
 
-## Create a Kubernetes Cluster by KIND:
+## Create a Kubernetes Cluster by **kind**:
 ```shell
 cat <<EOF | kind create cluster --config=-
 kind: Cluster
@@ -46,7 +46,7 @@ Have a nice day! 👋
 
 ## Install OSM CLI:
 
-Please refer to [Download and install the OSM command-line tool](https://release-v1-1.docs.openservicemesh.io/docs/getting_started/setup_osm/#download-and-install-the-osm-command-line-tool)
+Please refer to [Download and install the OSM command-line tool](https://release-v1-1.docs.openservicemesh.io/docs/getting_started/setup_osm/#download-and-install-the-osm-command-line-tool).
 
 
 ## Install OSM to kubernetes cluster:
