@@ -1,4 +1,6 @@
-Follow this guide for running e2e test : https://github.com/flomesh-io/osm/blob/main/tests/e2e/README.md. 
+Using [Pipy](https://github.com/flomesh-io/pipy) as **osm** data plane, E2E test cases status as below:
+
+Download [Excel report](report/test.e2e.xlsx)
 
 | No   | Context                                                      | ARM64 Result | AMD64 Result |
 | ---- | ------------------------------------------------------------ | ------------ | ------------ |
@@ -14,8 +16,8 @@ Follow this guide for running e2e test : https://github.com/flomesh-io/osm/blob/
 | 10   | Fluent Bit deployment                                        | Passed       | Passed       |
 | 11   | Fluent Bit output                                            | Passed       | Passed       |
 | 12   | Garbage Collection                                           | Passed       | Passed       |
-| 13   | gRPC insecure traffic  origination over HTTP2 with SMI HTTP routes | Skip         | Skip         |
-| 14   | gRPC secure traffic  origination over HTTP2 with SMI TCP routes | Skip         | Skip         |
+| 13   | gRPC insecure traffic  origination over HTTP2 with SMI HTTP routes | Passed         | Passed         |
+| 14   | gRPC secure traffic  origination over HTTP2 with SMI TCP routes | Passed         | Passed         |
 | 15   | HashivaultSimpleClientServer                                 | Passed       | Passed       |
 | 16   | Test health probes can succeed                               | Passed       | Passed       |
 | 17   | Helm install using  default values                           | Passed       | Passed       |
@@ -25,7 +27,7 @@ Follow this guide for running e2e test : https://github.com/flomesh-io/osm/blob/
 | 21   | Test IP range  exclusion                                     | Passed       | Passed       |
 | 22   | Version v1.22.8                                              | Passed       | Passed       |
 | 23   | Version v1.21.11                                             | Passed       | Passed       |
-| 24   | Custom WASM metrics  between one client pod and one server   | Skip         | Skip         |
+| 24   | Custom WASM metrics  between one client pod and one server   | Skip*         | Skip         |
 | 25   | Multiple service  ports                                      | Passed       | Passed       |
 | 26   | Multiple services  matching same pod                         | Passed       | Passed       |
 | 27   | Becomes ready after  being reinstalled                       | Passed       | Passed       |
@@ -55,4 +57,11 @@ Follow this guide for running e2e test : https://github.com/flomesh-io/osm/blob/
 | 51   | With SMI Traffic  Target validation enabled                  | Passed       | Passed       |
 | 52   | With SMI validation  disabled                                | Passed       | Passed       |
 
-Read more about [test.e2e.xlsx](https://github.com/flomesh-io/osm/blob/flomesh/tests/e2e/test.e2e.xlsx?raw=true)
+### Skip list
+
+* Pipy doesn't support **WASM** extension
+
+
+### How to run
+
+Follow [e2e guide](https://github.com/flomesh-io/osm/blob/main/tests/e2e/README.md) for executing e2e testcases.
